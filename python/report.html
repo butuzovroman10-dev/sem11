@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Анализ алгоритмов умножения матриц</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        h1, h2, h3 {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        .algorithm-section {
+            background: #ecf0f1;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+        .complexity-box {
+            background: #fff;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border: 1px solid #bdc3c7;
+        }
+        .plot-container {
+            margin: 30px 0;
+            text-align: center;
+        }
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        .comparison-table th, .comparison-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        .comparison-table th {
+            background-color: #3498db;
+            color: white;
+        }
+        .comparison-table tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        .math-formula {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border-left: 4px solid #e74c3c;
+        }
+        .conclusion {
+            background: #d4edda;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #28a745;
+        }
+        .recommendation {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border-left: 4px solid #ffc107;
+        }
+        code {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Анализ алгоритмов умножения матриц</h1>
+        <p><strong>Сравнение стандартного алгоритма и алгоритма Штрассена</strong></p>
+
+        <div class="algorithm-section">
+            <h2>🎯 Введение</h2>
+            <p>Умножение матриц - фундаментальная операция в линейной алгебре с applications в компьютерной графике, машинном обучении, научных вычислениях. В данном отчете проводится сравнительный анализ двух алгоритмов умножения матриц:</p>
+            <ul>
+                <li><strong>Стандартный алгоритм</strong> - наивный подход с тройным вложенным циклом</li>
+                <li><strong>Алгоритм Штрассена</strong> - рекурсивный алгоритм, основанный на разделении матриц на блоки</li>
+            </ul>
+        </div>
+
+        <div class="algorithm-section">
+            <h2>🔍 Анализ вычислительной сложности</h2>
+
+            <h3>1. Стандартный алгоритм</h3>
+            <div class="complexity-box">
+                <h4>Асимптотическая сложность: \( O(n^3) \)</h4>
+                <div class="math-formula">
+                    <strong>Рекуррентное соотношение:</strong><br>
+                    \( T(n) = n \cdot n \cdot n = n^3 \)
+                </div>
+                <p><strong>Обоснование:</strong> Для умножения двух матриц размером \( n \times n \) требуется:</p>
+                <ul>
+                    <li>\( n^2 \) элементов в результирующей матрице</li>
+                    <li>Для каждого элемента: \( n \) операций умножения и \( n-1 \) операций сложения</li>
+                    <li>Общее количество операций: \( n^2 \cdot (n + n-1) \approx 2n^3 \)</li>
+                </ul>
+                <p><strong>Асимптотическое поведение:</strong> Количество операций растет кубически с увеличением размера матрицы.</p>
+            </div>
+
+            <h3>2. Алгоритм Штрассена</h3>
+            <div class="complexity-box">
+                <h4>Асимптотическая сложность: \( O(n^{\log_2 7}) \approx O(n^{2.807}) \)</h4>
+                <div class="math-formula">
+                    <strong>Рекуррентное соотношение:</strong><br>
+                    \( T(n) = 7T\left(\frac{n}{2}\right) + O(n^2) \)
+                </div>
+                <p><strong>Обоснование:</strong> Алгоритм основан на разделении матриц на 4 блока и вычислении 7 промежуточных матриц:</p>
+                <ul>
+                    <li>\( M_1 = (A_{11} + A_{22})(B_{11} + B_{22}) \)</li>
+                    <li>\( M_2 = (A_{21} + A_{22})B_{11} \)</li>
+                    <li>\( M_3 = A_{11}(B_{12} - B_{22}) \)</li>
+                    <li>\( M_4 = A_{22}(B_{21} - B_{11}) \)</li>
+                    <li>\( M_5 = (A_{11} + A_{12})B_{22} \)</li>
+                    <li>\( M_6 = (A_{21} - A_{11})(B_{11} + B_{12}) \)</li>
+                    <li>\( M_7 = (A_{12} - A_{22})(B_{21} + B_{22}) \)</li>
+                </ul>
+                <p><strong>Асимптотическое поведение:</strong> Решение рекуррентного соотношения по теореме о рекуррентных соотношениях дает сложность \( O(n^{\log_2 7}) \).</p>
+            </div>
+        </div>
+
+        <div class="plot-container">
+            <h2>📈 Визуализация асимптотической сложности</h2>
+            <div id="complexityPlot" style="width:100%; height:600px;"></div>
+        </div>
+
+        <div class="plot-container">
+            <h2>⚡ Отношение сложностей</h2>
+            <div id="ratioPlot" style="width:100%; height:400px;"></div>
+        </div>
+
+        <div class="plot-container">
+            <h2>💰 Экономия операций</h2>
+            <div id="savingsPlot" style="width:100%; height:400px;"></div>
+        </div>
+
+        <div class="algorithm-section">
+            <h2>📊 Сравнительная таблица</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Характеристика</th>
+                        <th>Стандартный алгоритм</th>
+                        <th>Алгоритм Штрассена</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Вычислительная сложность</strong></td>
+                        <td>\( O(n^3) \)</td>
+                        <td>\( O(n^{\log_2 7}) \approx O(n^{2.807}) \)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Асимптотическое поведение</strong></td>
+                        <td>Кубический рост</td>
+                        <td>Субкубический рост</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Константный множитель</strong></td>
+                        <td>Малый (~1)</td>
+                        <td>Большой (~7 рекурсивных вызовов)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Требования к памяти</strong></td>
+                        <td>\( O(n^2) \)</td>
+                        <td>\( O(n^2) + O(\log n) \) (рекурсивный стек)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Простота реализации</strong></td>
+                        <td>Высокая</td>
+                        <td>Средняя</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Практическая эффективность</strong></td>
+                        <td>Лучше для малых матриц</td>
+                        <td>Лучше для больших матриц</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Параллелизация</strong></td>
+                        <td>Хорошая</td>
+                        <td>Отличная (7 независимых подзадач)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="algorithm-section">
+            <h2>🎯 Критический анализ асимптотик</h2>
+
+            <h3>Асимптотическое превосходство Штрассена</h3>
+            <div class="math-formula">
+                <strong>Математическое обоснование:</strong><br>
+                \( \lim_{n \to \infty} \frac{n^3}{n^{\log_2 7}} = \lim_{n \to \infty} n^{3 - \log_2 7} = \lim_{n \to \infty} n^{0.192} = \infty \)
+            </div>
+            <p>Это доказывает, что асимптотически алгоритм Штрассена превосходит стандартный алгоритм.</p>
+
+            <h3>Практические ограничения</h3>
+            <div class="recommendation">
+                <strong>Порог эффективности:</strong> Из-за больших константных множителей алгоритм Штрассена становится эффективнее стандартного только для достаточно больших матриц (обычно \( n > 100 \)).
+            </div>
+
+            <h3>Асимптотическое поведение в разных областях</h3>
+            <ul>
+                <li><strong>Малые \( n \) (\( n < 64 \)):</strong> Стандартный алгоритм эффективнее из-за меньших накладных расходов</li>
+                <li><strong>Средние \( n \) (\( 64 \leq n < 512 \)):</strong> Гибридный подход (Штрассен с базовым случаем для маленьких блоков)</li>
+                <li><strong>Большие \( n \) (\( n \geq 512 \)):</strong> Алгоритм Штрассена демонстрирует асимптотическое преимущество</li>
+            </ul>
+        </div>
+
+        <div class="conclusion">
+            <h2>✅ Выводы</h2>
+            <ol>
+                <li><strong>Асимптотическое преимущество</strong> алгоритма Штрассена доказано математически: \( O(n^{2.807}) \) против \( O(n^3) \)</li>
+                <li><strong>Практическая эффективность</strong> зависит от размера матриц и аппаратных особенностей</li>
+                <li><strong>Константные множители</strong> играют crucial роль для матриц умеренного размера</li>
+                <li><strong>Гибридный подход</strong> (Штрассен + стандартный для базового случая) является оптимальным решением</li>
+                <li><strong>Асимптотический анализ</strong> важен для понимания поведения алгоритмов на больших данных, но должен дополняться практическими измерениями</li>
+            </ol>
+
+            <div class="recommendation">
+                <strong>Рекомендации по применению:</strong><br>
+                • Матрицы до 64×64: стандартный алгоритм<br>
+                • Матрицы 64×64 - 512×512: гибридный подход<br>
+                • Матрицы свыше 512×512: алгоритм Штрассена
+            </div>
+        </div>
+
+        <div class="algorithm-section">
+            <h2>🔮 Дальнейшие исследования</h2>
+            <p>Современные разработки в области умножения матриц:</p>
+            <ul>
+                <li><strong>Алгоритм Копперсмита-Винограда</strong>: \( O(n^{2.376}) \) - лучшая известная асимптотическая сложность</li>
+                <li><strong>Алгоритм Вирланда</strong>: \( O(n^{2.3728639}) \) - текущий рекорд</li>
+                <li><strong>Практические оптимизации</strong>: кэш-дружественные алгоритмы, векторные инструкции, GPU-ускорение</li>
+            </ul>
+            <p>Несмотря на улучшения асимптотики, практическое применение этих алгоритмов ограничено из-за огромных константных множителей.</p>
+        </div>
+    </div>
+
+    <script>
+        // Генерация данных для графиков
+        const nValues = [];
+        const standardComplexity = [];
+        const strassenComplexity = [];
+        const ratio = [];
+        const savings = [];
+
+        for (let n = 2; n <= 2048; n *= 2) {
+            nValues.push(n);
+            const standard = Math.pow(n, 3);
+            const strassen = Math.pow(n, Math.log2(7));
+            
+            standardComplexity.push(standard);
+            strassenComplexity.push(strassen);
+            ratio.push(standard / strassen);
+            savings.push((1 - strassen/standard) * 100);
+        }
+
+        // График асимптотической сложности
+        Plotly.newPlot('complexityPlot', [{
+            x: nValues,
+            y: standardComplexity,
+            type: 'scatter',
+            mode: 'lines+markers',
+            name: 'Стандартный O(n³)',
+            line: { color: 'blue', width: 3 },
+            marker: { size: 8 }
+        }, {
+            x: nValues,
+            y: strassenComplexity,
+            type: 'scatter',
+            mode: 'lines+markers',
+            name: 'Штрассен O(n²·⁸⁰⁷)',
+            line: { color: 'red', width: 3 },
+            marker: { size: 8 }
+        }], {
+            title: 'Асимптотическая сложность алгоритмов умножения матриц',
+            xaxis: {
+                title: 'Размер матрицы (n)',
+                type: 'log',
+                gridcolor: 'lightgray'
+            },
+            yaxis: {
+                title: 'Количество операций',
+                type: 'log',
+                gridcolor: 'lightgray'
+            },
+            plot_bgcolor: 'white',
+            paper_bgcolor: 'white',
+            font: { family: 'Arial', size: 12 },
+            margin: { l: 60, r: 40, t: 60, b: 60 }
+        });
+
+        // График отношения сложностей
+        Plotly.newPlot('ratioPlot', [{
+            x: nValues,
+            y: ratio,
+            type: 'scatter',
+            mode: 'lines+markers',
+            name: 'O(n³) / O(n²·⁸⁰⁷)',
+            line: { color: 'green', width: 3 },
+            marker: { size: 8, color: 'green' },
+            fill: 'tozeroy',
+            fillcolor: 'rgba(0, 255, 0, 0.1)'
+        }], {
+            title: 'Отношение вычислительных сложностей',
+            xaxis: {
+                title: 'Размер матрицы (n)',
+                gridcolor: 'lightgray'
+            },
+            yaxis: {
+                title: 'Отношение O(n³)/O(n²·⁸⁰⁷)',
+                gridcolor: 'lightgray'
+            },
+            plot_bgcolor: 'white',
+            paper_bgcolor: 'white',
+            font: { family: 'Arial', size: 12 },
+            margin: { l: 60, r: 40, t: 60, b: 60 }
+        });
+
+        // График экономии операций
+        Plotly.newPlot('savingsPlot', [{
+            x: nValues,
+            y: savings,
+            type: 'bar',
+            name: 'Экономия операций',
+            marker: {
+                color: savings.map(s => `hsl(${120 + s/100 * 60}, 70%, 50%)`),
+                line: { color: 'rgba(0,0,0,0.5)', width: 1 }
+            }
+        }], {
+            title: 'Экономия операций алгоритмом Штрассена (%)',
+            xaxis: {
+                title: 'Размер матрицы (n)',
+                gridcolor: 'lightgray'
+            },
+            yaxis: {
+                title: 'Экономия операций (%)',
+                gridcolor: 'lightgray'
+            },
+            plot_bgcolor: 'white',
+            paper_bgcolor: 'white',
+            font: { family: 'Arial', size: 12 },
+            margin: { l: 60, r: 40, t: 60, b: 60 }
+        });
+
+        // Инициализация MathJax
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']]
+            }
+        };
+    </script>
+</body>
+</html>
