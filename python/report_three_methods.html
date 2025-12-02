@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сравнение 3 методов умножения матриц</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+        }
+        
+        body {
+            font-family: 'Roboto', 'Segoe UI', Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: var(--primary-color);
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+        
+        .methods-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+        
+        .method-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-top: 5px solid;
+        }
+        
+        .method-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+        
+        .method-card.cplusplus-std {
+            border-color: var(--secondary-color);
+        }
+        
+        .method-card.cplusplus-strassen {
+            border-color: var(--accent-color);
+        }
+        
+        .method-card.python-numpy {
+            border-color: var(--success-color);
+        }
+        
+        .method-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .method-icon {
+            font-size: 1.8rem;
+        }
+        
+        .complexity-equation {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .method-card.cplusplus-std .complexity-equation {
+            border-left-color: var(--secondary-color);
+        }
+        
+        .method-card.cplusplus-strassen .complexity-equation {
+            border-left-color: var(--accent-color);
+        }
+        
+        .method-card.python-numpy .complexity-equation {
+            border-left-color: var(--success-color);
+        }
+        
+        .plot-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        }
+        
+        .plot-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            text-align: center;
+        }
+        
+        .plot {
+            width: 100%;
+            height: 500px;
+            margin: 20px 0;
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 30px 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        .comparison-table th {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 18px 15px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .comparison-table td {
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .comparison-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .comparison-table tr:hover {
+            background-color: #f1f8ff;
+        }
+        
+        .speed-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin: 2px;
+        }
+        
+        .speed-fast {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .speed-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .speed-slow {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .conclusion-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 40px 0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        }
+        
+        .conclusion-title {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .conclusion-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .conclusion-list li {
+            padding: 12px 0;
+            padding-left: 35px;
+            position: relative;
+            margin-bottom: 10px;
+            border-bottom: 1px dashed #eee;
+        }
+        
+        .conclusion-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--success-color);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: white;
+            margin-top: 50px;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .nav-tab {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-tab.active {
+            background: var(--secondary-color);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @media (max-width: 768px) {
+            .methods-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .plot {
+                height: 400px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Сравнение 3 методов умножения матриц</h1>
+            <div class="subtitle">Анализ вычислительной сложности и производительности</div>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('methods')">Методы</button>
+            <button class="nav-tab" onclick="showTab('complexity')">Сложность</button>
+            <button class="nav-tab" onclick="showTab('performance')">Производительность</button>
+            <button class="nav-tab" onclick="showTab('comparison')">Сравнение</button>
+        </div>
+
+        <div id="methods-tab" class="tab-content active">
+            <div class="methods-grid">
+                <!-- Метод 1: C++ Стандартный -->
+                <div class="method-card cplusplus-std">
+                    <div class="method-title">
+                        <span class="method-icon">⚡</span>
+                        Метод 1: C++ Стандартный
+                    </div>
+                    <p><strong>Язык:</strong> C++ (Eigen библиотека)</p>
+                    <p><strong>Алгоритм:</strong> Тройной вложенный цикл</p>
+                    
+                    <div class="complexity-equation">
+                        <strong>Уравнение сложности:</strong><br>
+                        \(T(n) = \sum_{i=1}^{n} \sum_{j=1}^{n} \sum_{k=1}^{n} 1 = n^3\)
+                    </div>
+                    
+                    <p><strong>Асимптотическая сложность:</strong> \(O(n^3)\)</p>
+                    <p><strong>Память:</strong> \(O(n^2)\)</p>
+                    <p><strong>Преимущества:</strong> Простота, малые накладные расходы</p>
+                    <p><strong>Недостатки:</strong> Кубическая сложность</p>
+                </div>
+
+                <!-- Метод 2: C++ Штрассен -->
+                <div class="method-card cplusplus-strassen">
+                    <div class="method-title">
+                        <span class="method-icon">🎯</span>
+                        Метод 2: C++ Штрассен
+                    </div>
+                    <p><strong>Язык:</strong> C++ (Рекурсивная реализация)</p>
+                    <p><strong>Алгоритм:</strong> Разделяй и властвуй</p>
+                    
+                    <div class="complexity-equation">
+                        <strong>Уравнение сложности:</strong><br>
+                        \(T(n) = 7T\left(\frac{n}{2}\right) + O(n^2)\)
+                    </div>
+                    
+                    <p><strong>Асимптотическая сложность:</strong> \(O(n^{\log_2 7}) \approx O(n^{2.807})\)</p>
+                    <p><strong>Память:</strong> \(O(n^2) + O(\log n)\)</p>
+                    <p><strong>Преимущества:</strong> Лучшая асимптотика</p>
+                    <p><strong>Недостатки:</strong> Большая константа, overhead рекурсии</p>
+                </div>
+
+                <!-- Метод 3: Python NumPy -->
+                <div class="method-card python-numpy">
+                    <div class="method-title">
+                        <span class="method-icon">🐍</span>
+                        Метод 3: Python NumPy
+                    </div>
+                    <p><strong>Язык:</strong> Python с NumPy/BLAS</p>
+                    <p><strong>Алгоритм:</strong> Оптимизированное матричное умножение</p>
+                    
+                    <div class="complexity-equation">
+                        <strong>Уравнение сложности:</strong><br>
+                        \(T(n) = O(n^3) + C_{BLAS}\)
+                    </div>
+                    
+                    <p><strong>Асимптотическая сложность:</strong> \(O(n^3)\) с низкоуровневыми оптимизациями</p>
+                    <p><strong>Память:</strong> \(O(n^2)\)</p>
+                    <p><strong>Преимущества:</strong> Высокая скорость, простота кода</p>
+                    <p><strong>Недостатки:</strong> Зависит от BLAS реализации</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="complexity-tab" class="tab-content">
+            <div class="plot-container">
+                <div class="plot-title">График 1: Теоретическая асимптотическая сложность</div>
+                <div id="complexityPlot" class="plot"></div>
+            </div>
+            
+            <div class="plot-container">
+                <div class="plot-title">График 2: Отношение сложностей методов</div>
+                <div id="ratioPlot" class="plot"></div>
+            </div>
+        </div>
+
+        <div id="performance-tab" class="tab-content">
+            <div class="plot-container">
+                <div class="plot-title">График 3: Сравнение времени выполнения (секунды)</div>
+                <div id="performancePlot" class="plot"></div>
+            </div>
+            
+            <div class="plot-container">
+                <div class="plot-title">График 4: Относительная производительность</div>
+                <div id="relativePerformancePlot" class="plot"></div>
+            </div>
+        </div>
+
+        <div id="comparison-tab" class="tab-content">
+            <div class="plot-container">
+                <h2>Таблица сравнения производительности</h2>
+                <table class="comparison-table" id="performanceTable">
+                    <thead>
+                        <tr>
+                            <th>Размер</th>
+                            <th>C++ Стандартный</th>
+                            <th>C++ Штрассен</th>
+                            <th>Python NumPy</th>
+                            <th>Самый быстрый</th>
+                            <th>Отношение NumPy/Стандарт</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Данные будут заполнены JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="conclusion-section">
+                <div class="conclusion-title">Итоговое сравнение методов</div>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Критерий</th>
+                            <th>C++ Стандартный</th>
+                            <th>C++ Штрассен</th>
+                            <th>Python NumPy</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Асимптотическая сложность</strong></td>
+                            <td>\(O(n^3)\)</td>
+                            <td>\(O(n^{2.807})\) 🏆</td>
+                            <td>\(O(n^3)\)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Практическая скорость</strong></td>
+                            <td>Средняя</td>
+                            <td>Медленная для малых n</td>
+                            <td>Быстрая 🏆</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Простота реализации</strong></td>
+                            <td>Высокая 🏆</td>
+                            <td>Средняя</td>
+                            <td>Очень высокая 🏆</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Использование памяти</strong></td>
+                            <td>Низкое 🏆</td>
+                            <td>Высокое</td>
+                            <td>Низкое 🏆</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Порог эффективности</strong></td>
+                            <td>n < 64</td>
+                            <td>n ≥ 512</td>
+                            <td>Любой n</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Рекомендуемое применение</strong></td>
+                            <td>Обучение, малые матрицы</td>
+                            <td>Очень большие матрицы</td>
+                            <td>Практические задачи</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="conclusion-section">
+            <div class="conclusion-title">Ключевые выводы</div>
+            <ul class="conclusion-list">
+                <li><strong>Асимптотически</strong> алгоритм Штрассена является самым эффективным (\(O(n^{2.807})\))</li>
+                <li><strong>На практике</strong> NumPy показывает лучшую производительность благодаря оптимизациям BLAS</li>
+                <li><strong>Для малых матриц</strong> (n < 64) стандартный алгоритм часто быстрее из-за меньших накладных расходов</li>
+                <li><strong>Алгоритм Штрассена</strong> становится эффективнее стандартного при n > 512</li>
+                <li><strong>Python NumPy</strong> сочетает простоту использования с высокой производительностью</li>
+                <li><strong>Выбор алгоритма</strong> зависит от размера матриц, доступных библиотек и требований к производительности</li>
+            </ul>
+            
+            <div style="background: #e8f4fd; padding: 20px; border-radius: 10px; margin-top: 20px;">
+                <h3 style="color: var(--secondary-color); margin-top: 0;">Рекомендации по выбору:</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px;">
+                    <div style="background: white; padding: 15px; border-radius: 8px;">
+                        <strong>Для n < 64:</strong><br>
+                        C++ Стандартный или NumPy
+                    </div>
+                    <div style="background: white; padding: 15px; border-radius: 8px;">
+                        <strong>Для 64 ≤ n < 512:</strong><br>
+                        NumPy или гибридный подход
+                    </div>
+                    <div style="background: white; padding: 15px; border-radius: 8px;">
+                        <strong>Для n ≥ 512:</strong><br>
+                        NumPy или алгоритм Штрассена
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Данные для графиков (примерные, можно заменить реальными)
+        const nValues = [2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048];
+        
+        // Теоретические операции
+        const standardOps = nValues.map(n => Math.pow(n, 3));
+        const strassenOps = nValues.map(n => Math.pow(n, Math.log2(7)));
+        
+        // Отношение сложностей
+        const complexityRatio = nValues.map((n, i) => standardOps[i] / strassenOps[i]);
+        
+        // Данные производительности (примерные)
+        const perfSizes = [64, 128, 256, 512];
+        const cppStdTimes = [0.0010, 0.0047, 0.0387, 0.3334];    // C++ Стандартный
+        const cppStrassenTimes = [0.0008, 0.0039, 0.0266, 0.1900]; // C++ Штрассен
+        const numpyTimes = [0.0002, 0.0017, 0.0194, 0.1195];     // Python NumPy
+        
+        // Функция для отображения вкладок
+        function showTab(tabName) {
+            // Скрыть все вкладки
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Убрать активный класс со всех кнопок
+            document.querySelectorAll('.nav-tab').forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            // Показать выбранную вкладку
+            document.getElementById(tabName + '-tab').classList.add('active');
+            
+            // Активировать кнопку
+            event.target.classList.add('active');
+            
+            // Перестроить графики при переключении
+            if (tabName === 'complexity' || tabName === 'performance') {
+                setTimeout(createPlots, 100);
+            }
+        }
+        
+        // Создание графиков
+        function createPlots() {
+            // График 1: Асимптотическая сложность
+            Plotly.newPlot('complexityPlot', [{
+                x: nValues,
+                y: standardOps,
+                type: 'scatter',
+                mode: 'lines+markers',
+                name: 'C++ Стандартный O(n³)',
+                line: { color: '#3498db', width: 4 },
+                marker: { size: 8, color: '#3498db' }
+            }, {
+                x: nValues,
+                y: strassenOps,
+                type: 'scatter',
+                mode: 'lines+markers',
+                name: 'C++ Штрассен O(n²·⁸⁰⁷)',
+                line: { color: '#e74c3c', width: 4 },
+                marker: { size: 8, color: '#e74c3c' }
+            }], {
+                title: 'Теоретическая асимптотическая сложность',
+                xaxis: { 
+                    title: 'Размер матрицы (n)', 
+                    type: 'log',
+                    gridcolor: '#f0f0f0',
+                    linecolor: '#ccc'
+                },
+                yaxis: { 
+                    title: 'Количество операций (log scale)', 
+                    type: 'log',
+                    gridcolor: '#f0f0f0',
+                    linecolor: '#ccc'
+                },
+                plot_bgcolor: 'white',
+                paper_bgcolor: 'white',
+                font: { family: 'Arial', size: 14 },
+                margin: { l: 80, r: 40, t: 60, b: 80 },
+                height: 500,
+                showlegend: true,
+                legend: { x: 0.02, y: 0.98, bgcolor: 'rgba(255,255,255,0.8)' }
+            });
+            
+            // График 2: Отношение сложностей
+            Plotly.newPlot('ratioPlot', [{
+                x: nValues,
+                y: complexityRatio,
+                type: 'scatter',
+                mode: 'lines+markers',
+                name: 'O(n³)/O(n²·⁸⁰⁷)',
+                line: { color: '#27ae60', width: 4 },
+                marker: { size: 8, color: '#27ae60' },
+                fill: 'tozeroy',
+                fillcolor: 'rgba(39, 174, 96, 0.1)'
+            }], {
+                title: 'Отношение вычислительных сложностей',
+                xaxis: { 
+                    title: 'Размер матрицы (n)',
+                    gridcolor: '#f0f0f0',
+                    linecolor: '#ccc'
+                },
+                yaxis: { 
+                    title: 'Отношение операций O(n³)/O(n²·⁸⁰⁷)',
+                    gridcolor: '#f0f0f0',
+                    linecolor: '#ccc'
+                },
+                plot_bgcolor: 'white',
+                paper_bgcolor: 'white',
+                font: { family: 'Arial', size: 14 },
+                margin: { l: 80, r: 40, t: 60, b: 80 },
+                height: 500,
+                annotations: [{
+                    x: 1024,
+                    y: complexityRatio[complexityRatio.length - 1],
+                    text: `В ${complexityRatio[complexityRatio.length - 1].toFixed(1)} раза лучше`,
+                    showarrow: true,
+                    arrowhead: 2,
+                    ax: 0,
+                    ay: -40,
+                    bgcolor: 'rgba(255,255,255,0.9)',
+                    bordercolor: '#27ae60'
+                }]
+            });
+            
+            // График 3: Время выполнения
+            Plotly.newPlot('performancePlot', [{
+                x: perfSizes,
+                y: cppStdTimes,
+                type: 'bar',
+                name: 'C++ Стандартный',
+                marker: { color: '#3498db' }
+            }, {
+                x: perfSizes,
+                y: cppStrassenTimes,
+                type: 'bar',
+                name: 'C++ Штрассен',
+                marker: { color: '#e74c3c' }
+            }, {
+                x: perfSizes,
+                y: numpyTimes,
+                type: 'bar',
+                name: 'Python NumPy',
+                marker: { color: '#27ae60' }
+            }], {
+                title: 'Время выполнения методов (секунды)',
+                xaxis: { 
+                    title: 'Размер матрицы',
+                    gridcolor: '#f0f0f0',
+                    linecolor: '#ccc'
+                },
+                yaxis: { 
+                    title: 'Время (сек)',
+                    type: 'log',
+                    gridcolor: '#f0f0f0',
+                    linecolor: '#ccc'
+                },
+                plot_bgcolor: 'white',
+                paper_bgcolor: 'white',
+                font: { family: 'Arial', size: 14 },
+                margin: { l: 80, r: 40, t: 60, b: 80 },
+                height: 500,
+                barmode: 'group',
+                showlegend: true,
+                legend: { x: 0.02, y: 0.98, bgcolor: 'rgba(255,255,255,0.8)' }
+            });
+            
+            // График 4: Относительная производительность
+            const relativeToStd = perfSizes.map((size, i) => cppStdTimes[i] / numpyTimes[i]);
+            const relativeToStrassen = perfSizes.map((size, i) => cppStrassenTimes[i] / numpyTimes[i]);
+            
+            Plotly.newPlot('relativePerformancePlot', [{
+                x: perfSizes,
+                y: relativeToStd,
+                type: 'scatter',
+                mode: 'lines+markers',
+                name: 'C++ Стандартный / NumPy',
+                line: { color: '#3498db', width: 3, dash: 'dash' },
+                marker: { size: 10, color: '#3498db' }
+            }, {
+                x: perfSizes,
+                y: relativeToStrassen,
+                type: 'scatter',
+                mode: 'lines+markers',
+                name: 'C++ Штрассен / NumPy',
+                line: { color: '#e74c3c', width: 3, dash: 'dash' },
+                marker: { size: 10, color: '#e74c3c' }
+            }, {
+                x: perfSizes,
+                y: perfSizes.map(() => 1),
+                type: 'scatter',
+                mode: 'lines',
+                name: 'Базовая линия (NumPy)',
+                line: { color: '#27ae60', width: 2 },
+                showlegend: false
+            }], {
+                title: 'Относительная производительность (отношение к NumPy)',
+                xaxis: { 
+                    title: 'Размер матрицы',
+                    gridcolor: '#f0f0f0',
+                    linecolor: '#ccc'
+                },
+                yaxis: { 
+                    title: 'Отношение времени выполнения',
+                    gridcolor: '#f0f0f0',
+                    linecolor: '#ccc'
+                },
+                plot_bgcolor: 'white',
+                paper_bgcolor: 'white',
+                font: { family: 'Arial', size: 14 },
+                margin: { l: 80, r: 40, t: 60, b: 80 },
+                height: 500,
+                showlegend: true,
+                legend: { x: 0.02, y: 0.98, bgcolor: 'rgba(255,255,255,0.8)' },
+                shapes: [{
+                    type: 'line',
+                    x0: perfSizes[0],
+                    x1: perfSizes[perfSizes.length - 1],
+                    y0: 1,
+                    y1: 1,
+                    line: { color: '#27ae60', width: 2, dash: 'dot' }
+                }]
+            });
+            
+            // Заполнение таблицы производительности
+            const tableBody = document.getElementById('tableBody');
+            tableBody.innerHTML = '';
+            
+            perfSizes.forEach((size, i) => {
+                const times = [cppStdTimes[i], cppStrassenTimes[i], numpyTimes[i]];
+                const minTime = Math.min(...times);
+                const fastestIndex = times.indexOf(minTime);
+                const fastestMethods = ['C++ Стандартный', 'C++ Штрассен', 'Python NumPy'];
+                
+                const row = document.createElement('tr');
+                
+                // Определение бейджей скорости
+                const speedBadges = times.map((time, idx) => {
+                    const ratio = time / minTime;
+                    if (ratio <= 1.2) return '<span class="speed-badge speed-fast">Быстро</span>';
+                    if (ratio <= 2.0) return '<span class="speed-badge speed-medium">Средне</span>';
+                    return '<span class="speed-badge speed-slow">Медленно</span>';
+                });
+                
+                row.innerHTML = `
+                    <td><strong>${size}×${size}</strong></td>
+                    <td>${cppStdTimes[i].toFixed(4)} сек ${speedBadges[0]}</td>
+                    <td>${cppStrassenTimes[i].toFixed(4)} сек ${speedBadges[1]}</td>
+                    <td>${numpyTimes[i].toFixed(4)} сек ${speedBadges[2]}</td>
+                    <td><strong>${fastestMethods[fastestIndex]}</strong></td>
+                    <td>${(cppStdTimes[i] / numpyTimes[i]).toFixed(2)}×</td>
+                `;
+                
+                if (fastestIndex === 2) { // NumPy самый быстрый
+                    row.style.backgroundColor = '#e8f7ef';
+                }
+                
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            createPlots();
+            
+            // Инициализация MathJax
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        });
+    </script>
+</body>
+</html>

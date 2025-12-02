@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Анализ алгоритмов умножения матриц</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1, h2 {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        .plot {
+            margin: 30px 0;
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 5px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+        }
+        .formula {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Анализ алгоритмов умножения матриц</h1>
+        
+        <h2>1. Асимптотическая сложность</h2>
+        <div class="formula">
+            Стандартный алгоритм: O(n³)<br>
+            Алгоритм Штрассена: O(n<sup>log₂7</sup>) ≈ O(n²·⁸⁰⁷)
+        </div>
+        
+        <h2>2. Визуализация асимптотической сложности</h2>
+        <div id="complexityPlot" class="plot"></div>
+        
+        <h2>3. Отношение сложностей</h2>
+        <div id="ratioPlot" class="plot"></div>
+        
+        <h2>4. Теоретическая экономия операций</h2>
+        <div id="savingsPlot" class="plot"></div>
+        
+        <h2>5. Сравнительная таблица</h2>
+        <table id="comparisonTable">
+            <thead>
+                <tr>
+                    <th>Размер n</th>
+                    <th>Стандартный O(n³)</th>
+                    <th>Штрассен O(n²·⁸⁰⁷)</th>
+                    <th>Отношение</th>
+                    <th>Экономия</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+            </tbody>
+        </table>
+        
+        <h2>6. Выводы</h2>
+        <ul>
+            <li>Алгоритм Штрассена имеет лучшую асимптотическую сложность</li>
+            <li>Преимущество становится заметным для n > 100</li>
+            <li>На практике константные множители могут нивелировать преимущество</li>
+            <li>Оптимальный подход: гибридный (Штрассен для больших блоков, стандартный для маленьких)</li>
+        </ul>
+    </div>
+    
+    <script>
+        // Загрузка данных из CSV
+        async function loadData() {
+            const response = await fetch('asymptotic_data.csv');
+            const text = await response.text();
+            const lines = text.split('\n').slice(1);
+            
+            const nValues = [];
+            const standardOps = [];
+            const strassenOps = [];
+            const ratios = [];
+            const savings = [];
+            
+            lines.forEach(line => {
+                if (line.trim()) {
+                    const [n, std, stra, ratio, saving] = line.split(',');
+                    nValues.push(parseInt(n));
+                    standardOps.push(parseFloat(std));
+                    strassenOps.push(parseFloat(stra));
+                    ratios.push(parseFloat(ratio));
+                    savings.push(parseFloat(saving));
+                }
+            });
+            
+            return { nValues, standardOps, strassenOps, ratios, savings };
+        }
+        
+        // Построение графиков
+        async function createPlots() {
+            const data = await loadData();
+            
+            // График 1: Асимптотическая сложность
+            Plotly.newPlot('complexityPlot', [{
+                x: data.nValues,
+                y: data.standardOps,
+                type: 'scatter',
+                mode: 'lines+markers',
+                name: 'Стандартный O(n³)',
+                line: { color: 'blue', width: 3 }
+            }, {
+                x: data.nValues,
+                y: data.strassenOps,
+                type: 'scatter',
+                mode: 'lines+markers',
+                name: 'Штрассен O(n²·⁸⁰⁷)',
+                line: { color: 'red', width: 3 }
+            }], {
+                title: 'Асимптотическая сложность алгоритмов',
+                xaxis: { title: 'Размер матрицы (n)', type: 'log' },
+                yaxis: { title: 'Количество операций', type: 'log' },
+                height: 500
+            });
+            
+            // График 2: Отношение сложностей
+            Plotly.newPlot('ratioPlot', [{
+                x: data.nValues,
+                y: data.ratios,
+                type: 'scatter',
+                mode: 'lines+markers',
+                name: 'O(n³)/O(n²·⁸⁰⁷)',
+                line: { color: 'green', width: 3 }
+            }], {
+                title: 'Отношение вычислительных сложностей',
+                xaxis: { title: 'Размер матрицы (n)' },
+                yaxis: { title: 'Отношение операций' },
+                height: 400
+            });
+            
+            // График 3: Экономия операций
+            Plotly.newPlot('savingsPlot', [{
+                x: data.nValues,
+                y: data.savings,
+                type: 'bar',
+                name: 'Экономия операций',
+                marker: { color: data.savings.map(s => `hsl(${120 + s/100 * 60}, 70%, 50%)`) }
+            }], {
+                title: 'Экономия операций алгоритмом Штрассена (%)',
+                xaxis: { title: 'Размер матрицы (n)', tickvals: data.nValues },
+                yaxis: { title: 'Экономия операций (%)' },
+                height: 400
+            });
+            
+            // Заполнение таблицы
+            const tableBody = document.getElementById('tableBody');
+            data.nValues.forEach((n, i) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${n}</td>
+                    <td>${data.standardOps[i].toExponential(2)}</td>
+                    <td>${data.strassenOps[i].toExponential(2)}</td>
+                    <td>${data.ratios[i].toFixed(2)}</td>
+                    <td>${data.savings[i].toFixed(1)}%</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        createPlots();
+    </script>
+</body>
+</html>

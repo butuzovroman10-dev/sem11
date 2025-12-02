@@ -4,29 +4,14 @@ project(MatrixMultiplication)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Опция для использования локальной копии Eigen
-option(USE_LOCAL_EIGEN "Use local Eigen library" ON)
+# Поиск Eigen
+find_package(Eigen3 REQUIRED)
 
-if(USE_LOCAL_EIGEN)
-    # Скачиваем Eigen если не найден
-    include(FetchContent)
-    FetchContent_Declare(
-        eigen
-        URL https://gitlab.com/libeigen/eigen/-/archive/3.4.0/eigen-3.4.0.tar.gz
-    )
-    FetchContent_MakeAvailable(eigen)
-    include_directories(${eigen_SOURCE_DIR})
-    message(STATUS "Using local Eigen from ${eigen_SOURCE_DIR}")
-else()
-    # Ищем системный Eigen
-    find_package(Eigen3 REQUIRED)
-    include_directories(${Eigen3_INCLUDE_DIRS})
-endif()
-
-# Включение директорий проекта
+# Включение директорий
 include_directories(include)
+include_directories(${Eigen3_INCLUDE_DIRS})
 
-# Создание исполняемого файла
+# Исполняемый файл
 add_executable(matrix_multiply
     src/main.cpp
     src/StandardMultiplier.cpp
@@ -34,15 +19,23 @@ add_executable(matrix_multiply
     src/MatrixUtils.cpp
 )
 
-# Для системного Eigen
-if(NOT USE_LOCAL_EIGEN)
-    target_link_libraries(matrix_multiply Eigen3::Eigen)
-endif()
+# Связывание с Eigen
+target_link_libraries(matrix_multiply Eigen3::Eigen)
 
 # Установка целевой директории
 set_target_properties(matrix_multiply PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin
 )
 
-# Опции компиляции
-target_compile_options(matrix_multiply PRIVATE -O2 -march=native)
+# Создание директории для отчетов
+add_custom_command(TARGET matrix_multiply POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_BINARY_DIR}/reports
+)
+
+# Копирование HTML отчета после сборки
+add_custom_command(TARGET matrix_multiply POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy
+    ${CMAKE_SOURCE_DIR}/python/report_enhanced.html
+    ${CMAKE_BINARY_DIR}/report.html
+    COMMENT "Копирование HTML отчета"
+)

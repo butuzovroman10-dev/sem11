@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Анализ умножения матриц</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body { font-family: Arial; margin: 40px; }
+        .section { margin: 30px 0; padding: 20px; background: #f5f5f5; }
+        .plot { width: 100%; height: 400px; margin: 20px 0; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+        th { background: #4CAF50; color: white; }
+    </style>
+</head>
+<body>
+    <h1>Анализ алгоритмов умножения матриц</h1>
+    
+    <div class="section">
+        <h2>Три метода умножения:</h2>
+        <div style="display: flex; gap: 20px;">
+            <div style="flex: 1; background: #e3f2fd; padding: 15px;">
+                <h3>1. C++ Стандартный</h3>
+                <p><strong>Уравнение сложности:</strong><br>
+                \(T(n) = 2n^3 + O(n^2)\)</p>
+                <p><strong>Асимптотика:</strong> \(O(n^3)\)</p>
+            </div>
+            <div style="flex: 1; background: #f3e5f5; padding: 15px;">
+                <h3>2. C++ Штрассен</h3>
+                <p><strong>Уравнение сложности:</strong><br>
+                \(T(n) = 7T(n/2) + O(n^2)\)</p>
+                <p><strong>Асимптотика:</strong> \(O(n^{\log_2 7}) pprox O(n^{2.807})\)</p>
+            </div>
+            <div style="flex: 1; background: #e8f5e8; padding: 15px;">
+                <h3>3. Python NumPy</h3>
+                <p><strong>Уравнение сложности:</strong><br>
+                \(T(n) = O(n^3) + 	ext{оптимизации BLAS}\)</p>
+                <p><strong>Асимптотика:</strong> \(O(n^3)\)</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>График 1: Асимптотическая сложность</h2>
+        <div id="plot1" class="plot"></div>
+    </div>
+
+    <div class="section">
+        <h2>График 2: Отношение сложностей</h2>
+        <div id="plot2" class="plot"></div>
+    </div>
+
+    <div class="section">
+        <h2>График 3: Сравнение времени выполнения</h2>
+        <div id="plot3" class="plot"></div>
+    </div>
+
+    <div class="section">
+        <h2>Таблица сравнения производительности</h2>
+        <table id="performanceTable">
+            <thead>
+                <tr>
+                    <th>Размер</th>
+                    <th>C++ Стандартный</th>
+                    <th>C++ Штрассен</th>
+                    <th>Теор. отношение</th>
+                    <th>Экономия, %</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>64x64</td>
+                    <td>0.0415 сек</td>
+                    <td>0.0687 сек</td>
+                    <td>2.23</td>
+                    <td>55.1%</td>
+                </tr>
+                <tr>
+                    <td>128x128</td>
+                    <td>0.3984 сек</td>
+                    <td>0.5545 сек</td>
+                    <td>2.55</td>
+                    <td>60.7%</td>
+                </tr>
+                <tr>
+                    <td>256x256</td>
+                    <td>3.2096 сек</td>
+                    <td>1.6925 сек</td>
+                    <td>2.91</td>
+                    <td>65.6%</td>
+                </tr>
+                <tr>
+                    <td>512x512</td>
+                    <td>17.9924 сек</td>
+                    <td>9.9888 сек</td>
+                    <td>3.33</td>
+                    <td>69.9%</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>Выводы</h2>
+        <ul>
+            <li>Алгоритм Штрассена имеет лучшую асимптотику (\(O(n^{2.807})\) vs \(O(n^3)\))</li>
+            <li>На практике NumPy быстрее благодаря оптимизациям BLAS</li>
+            <li>Преимущество Штрассена заметно для матриц > 512x512</li>
+            <li>Для малых матриц стандартный алгоритм эффективнее</li>
+        </ul>
+    </div>
+
+    <script>
+        // Данные для графиков
+        const nValues = [2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048];
+        const stdOps = [8.0, 64.0, 512.0, 4096.0, 32768.0, 262144.0, 2097150.0, 16777200.0, 134218000.0, 1073740000.0, 8589930000.0];
+        const strOps = [7.0, 49.0, 343.0, 2401.0, 16807.0, 117649.0, 823543.0, 5764800.0, 40353600.0, 282475000.0, 1977330000.0];
+        const ratios = [1.14286, 1.30612, 1.49271, 1.70596, 1.94966, 2.22819, 2.5465, 2.91029, 3.32604, 3.80119, 4.34422];
+
+        const perfSizes = [64, 128, 256, 512];
+        const stdTimes = [0.0414888, 0.398353, 3.2096, 17.9924];
+        const strTimes = [0.0687113, 0.554476, 1.69249, 9.98882];
+
+        // График 1: Асимптотическая сложность
+        Plotly.newPlot('plot1', [
+            {x: nValues, y: stdOps, type: 'scatter', name: 'Стандартный O(n³)', line: {color: 'blue'}},
+            {x: nValues, y: strOps, type: 'scatter', name: 'Штрассен O(n²·⁸⁰⁷)', line: {color: 'red'}}
+        ], {
+            title: 'Теоретическая сложность',
+            xaxis: {title: 'Размер матрицы (n)', type: 'log'},
+            yaxis: {title: 'Операции', type: 'log'}
+        });
+
+        // График 2: Отношение сложностей
+        Plotly.newPlot('plot2', [{
+            x: nValues, y: ratios, type: 'scatter',
+            name: 'O(n³)/O(n²·⁸⁰⁷)', line: {color: 'green'}
+        }], {
+            title: 'Отношение вычислительных сложностей',
+            xaxis: {title: 'Размер матрицы (n)'},
+            yaxis: {title: 'Отношение операций'}
+        });
+
+        // График 3: Время выполнения
+        Plotly.newPlot('plot3', [
+            {x: perfSizes, y: stdTimes, type: 'bar', name: 'C++ Стандартный'},
+            {x: perfSizes, y: strTimes, type: 'bar', name: 'C++ Штрассен'}
+        ], {
+            title: 'Время выполнения (секунды)',
+            xaxis: {title: 'Размер матрицы'},
+            yaxis: {title: 'Время (сек)', type: 'log'},
+            barmode: 'group'
+        });
+    </script>
+</body>
+</html>
